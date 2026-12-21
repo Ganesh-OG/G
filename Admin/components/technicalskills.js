@@ -14,7 +14,8 @@ export async function loadSkills() {
 
   try {
 
-    const data = await getTable("technical_skills");
+    const data = (await getTable("technical_skills"))
+      .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
     skillRows = data;
 
     generateSkillsSection(data);
@@ -103,12 +104,14 @@ function openAddSkillEditor() {
     method: "POST",
     fields: [
       { name: "language", value: "" },
-      { name: "percentage", value: "" }
+      { name: "percentage", value: "" },
+      { name: "sort_order", label: "Sort Order", value: "" }
     ],
     onBack: openSkillsManager,
     transformPayload: ({ payload }) => ({
       language: payload.language?.trim(),
-      percentage: payload.percentage?.trim() || null
+      percentage: payload.percentage?.trim() || null,
+      sort_order: String(payload.sort_order ?? "").trim() || null
     })
   });
 }
@@ -121,8 +124,14 @@ function openEditSkillEditor(skill) {
     onBack: openSkillsManager,
     fields: [
       { name: "language", value: skill.language },
-      { name: "percentage", value: skill.percentage }
-    ]
+      { name: "percentage", value: skill.percentage },
+      { name: "sort_order", label: "Sort Order", value: skill.sort_order }
+    ],
+    transformPayload: ({ payload }) => ({
+      language: payload.language?.trim(),
+      percentage: String(payload.percentage ?? "").trim() || null,
+      sort_order: String(payload.sort_order ?? "").trim() || null
+    })
   });
 }
 
@@ -205,7 +214,7 @@ function renderSkillsManager() {
       <div class="admin-social-manager-card-main">
         <div class="admin-social-manager-copy">
           <strong>${skill.language || "Unnamed Skill"}</strong>
-          <span>${skill.percentage ?? "0"}%</span>
+          <span>${skill.percentage ?? "0"}% · Order ${skill.sort_order ?? "-"}</span>
         </div>
       </div>
       <div class="admin-social-manager-actions">
