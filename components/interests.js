@@ -14,6 +14,9 @@ async function loadInterests() {
       return;
     }
 
+    // Show cards by sort_order; rows without one go last
+    rows.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
+
     rows.forEach(interest => {
 
       const li = document.createElement("li");
