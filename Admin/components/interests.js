@@ -12,7 +12,8 @@ async function loadInterests() {
 
   try {
 
-    const rows = await getTable("interests");
+    const rows = (await getTable("interests"))
+      .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
 
     const serviceList = document.querySelector(".service-list");
 
@@ -71,6 +72,7 @@ async function loadInterests() {
             fields: [
               { name: "title", value: interest.title },
               { name: "message", value: interest.message, type: "textarea" },
+              { name: "sort_order", label: "Sort Order", value: interest.sort_order },
               {
                 name: "image",
                 value: interest.image,
@@ -82,7 +84,8 @@ async function loadInterests() {
             transformPayload: ({ payload }) => ({
               title: payload.title?.trim(),
               message: payload.message?.trim() || null,
-              image: payload.image || null
+              image: payload.image || null,
+              sort_order: String(payload.sort_order ?? "").trim() || null
             })
           });
         }
@@ -140,12 +143,14 @@ async function loadInterests() {
         fields: [
           { name: "title", label: "Title" },
           { name: "message", label: "Description", type: "textarea" },
+          { name: "sort_order", label: "Sort Order" },
           { name: "image", label: "Icon Image", type: "image", storageFolder: "Interests" }
         ],
         transformPayload: ({ payload }) => ({
           title: payload.title?.trim(),
           message: payload.message?.trim() || null,
-          image: payload.image || null
+          image: payload.image || null,
+          sort_order: String(payload.sort_order ?? "").trim() || null
         }),
         submitHandler: async ({ payload }) => {
           const response = await fetch(`${DB_BASE}/interests`, {
