@@ -6,6 +6,9 @@ export async function loadSkills() {
 
     const data = await getTable("technical_skills");
 
+    // Show skills by sort_order; rows without one go last
+    data.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
+
     generateSkillsSection(data);
 
   }
